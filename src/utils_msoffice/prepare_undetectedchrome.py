@@ -35,6 +35,7 @@ import utils_mystuff as Utils
 # TAP for parameters
 class ParamsClass(TypedArgParse):
     params_inifile: str | None = None
+    majorversion: str | None = None
 
 
 
@@ -81,9 +82,11 @@ def executeMain(params: ParamsClass) -> None:
     # determine ini file for parameters calling cloakbrowser externally
     if params.params_inifile is None:
         params.params_inifile = os.path.join(tempfile.gettempdir(), "undetectedchrome.ini")
+    if params.majorversion is None or params.majorversion == "":
+        params.majorversion = "0"
 
     patcher = Patcher()
-    patcher.auto()
+    patcher.auto(version_main=int(params.majorversion))
 
     # determine content of ini file
     config = configparser.ConfigParser()
