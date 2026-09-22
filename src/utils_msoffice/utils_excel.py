@@ -35,6 +35,37 @@ check saveas test workbook 1: True
 >>> print("check saveas test workbook 2:", xlapp.ActiveWorkbook.FullName == wb2.full_name == xlspath2)
 check saveas test workbook 2: True
 
+>>> # check count for Columns/Rows
+>>> # The call of Columns or Rows as function is NOT caught by wrapper object so __getattribute__ would not work
+>>> wb1ws1 = wb1[1]
+>>> try:
+...    print(wb1ws1.columns.count)  # does not work
+... except:
+...    print("<worksheet>.columns.count does not work")
+<worksheet>.columns.count does not work
+>>> try:
+...    print(wb1ws1.cells.columns.count)  # should work
+... except:
+...    print("<worksheet>.cells.columns.count does not work")
+256
+>>> wb1ws1_range = wb1ws1.columns("A:B")
+>>> print(wb1ws1_range.columns.count)
+2
+>>> wb1ws1_col1 = wb1ws1.columns(1)
+>>> print(wb1ws1_col1.columns.count)
+1
+>>> wb1ws1_cols = wb1ws1.columns
+>>> try:
+...     print(wb1ws1_cols.count)   # does not work
+... except:
+...     print("<columns object>.count does not work")
+<columns object>.count does not work
+>>> try:
+...     print(wb1ws1_cols.cells.count)   # does not work
+... except:
+...     print("<columns object>.cells.count does not work")
+<columns object>.cells.count does not work
+
 >>> # check getitem for worksheets
 >>> print("check getitem for worksheets:", wb1[1].name == wb1.Worksheets(1).Name)
 check getitem for worksheets: True
@@ -81,7 +112,7 @@ added sheet: True
 # boolean-type arguments
 # ruff: noqa: FBT001, FBT002
 # others
-# ruff: noqa: A002, ICN001, E115, E402, E501, F841, PLR5501, RUF059, SIM102
+# ruff: noqa: A002, ICN001, E115, E402, E501, F841, PLR5501, RUF059, RUF105, SIM102
 #
 # disable mypy errors
 # - mypy error "'object' has no attribute 'xyz' [attr-defined]" when accessing attributes of
@@ -679,7 +710,11 @@ def openWorkbook(xlapp: object, filename: str, minimizenew: bool = True, autoexe
                     break  # noqa: B012
 
     if opened:
-        retval = xlapp.ActiveWorkbook  # note: ActiveWorkbook should be automatically wrapped as xlWorkbookWrapper
+        retval = xlapp.ActiveWorkbook
+        # ActiveWorkbook would be automatically wrapped as xlWorkbookWrapper but only if xlapp is wrapped app object
+        typename = type(retval).__name__.replace("_", "")
+        if typename == "Workbook":
+            retval = xlWorkbookWrapper(retval)
         if minimizenew:
             minimizeWindows(xlapp.ActiveWorkbook)
         if activesheet is not None:
@@ -774,9 +809,10 @@ def openText(xlapp: object, filename: str, minimizenew: bool = True, **kwargs) -
     Utils.copydictfields(kwargs, paramsOpenText)
 
     opened = True
-    # xlapp.Workbooks.OpenText(Filename=Filename, *args, **kwargs)
-    # xlapp.Workbooks.OpenText(filename, *[value for key, value in paramsOpenText.items()])
-    xlapp.Workbooks._xlWrapped.OpenText(filename, *[value for key, value in paramsOpenText.items()])
+    if hasattr(xlapp.Workbooks, "_xlWrapped"):
+        xlapp.Workbooks._xlWrapped.OpenText(filename, *[value for key, value in paramsOpenText.items()])
+    else:
+        xlapp.Workbooks.OpenText(filename, *[value for key, value in paramsOpenText.items()])
 
     # reset calculation flag
     for wb, dictws in dictwb.items():
@@ -784,7 +820,11 @@ def openText(xlapp: object, filename: str, minimizenew: bool = True, **kwargs) -
             xlapp.Workbooks(wb).Worksheets(ws).EnableCalculation = calcflg
 
     if opened:
-        retval = xlapp.ActiveWorkbook  # note: ActiveWorkbook should be automatically wrapped as xlWorkbookWrapper
+        retval = xlapp.ActiveWorkbook
+        # ActiveWorkbook would be automatically wrapped as xlWorkbookWrapper but only if xlapp is wrapped app object
+        typename = type(retval).__name__.replace("_", "")
+        if typename == "Workbook":
+            retval = xlWorkbookWrapper(retval)
         if minimizenew:
             minimizeWindows(xlapp.ActiveWorkbook)
         if activesheet is not None:
@@ -1163,7 +1203,7 @@ class xlWorksheetWrapper(xlGenericWrapper):  # noqa: PLW1641
         Range - create Range object for provided identifier
 
         Args:
-            *range (list[Union[str, tuple[int, int], tuple[tuple[int, int], tuple[int, int]]]]): range identifier
+            *range (list[str | tuple[int, int] | tuple[tuple[int, int], tuple[int, int]]]): range identifier
 
         Returns:
             xlRangeWrapper: wrapped range object
@@ -1186,12 +1226,12 @@ class xlWorksheetWrapper(xlGenericWrapper):  # noqa: PLW1641
         raise RuntimeError
 
     # necessary as Columns is Excel internally a range object -> enforce resolution in Excel
-    def Columns(self, column: int) -> xlRangeWrapper:
+    def Columns(self, column: str | int) -> xlRangeWrapper:
         """
-        Columns - create range object for worksheet column
+        Columns - create range object for worksheet column descriptor
 
         Args:
-            column (int): column number
+            column (str, int): column descriptor
 
         Returns:
             xlRangeWrapper: wrapped range object
@@ -1199,12 +1239,12 @@ class xlWorksheetWrapper(xlGenericWrapper):  # noqa: PLW1641
         return xlRangeWrapper(self._xlWrapped.Columns(column))
 
     # necessary as Rows is Excel internally a range object -> enforce resolution in Excel
-    def Rows(self, row: int) -> xlRangeWrapper:
+    def Rows(self, row: str | int) -> xlRangeWrapper:
         """
-        Rows - create range object for worksheet row
+        Rows - create range object for worksheet row descriptor
 
         Args:
-            row (int): row number
+            row (int): row descriptor
 
         Returns:
             xlRangeWrapper: wrapped range object

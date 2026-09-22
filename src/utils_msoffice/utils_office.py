@@ -15,7 +15,7 @@ Module provides various utilities to support COM linking between a Python progra
 # boolean-type arguments
 # ruff: noqa: FBT001, FBT002
 # others
-# ruff: noqa: DTZ005, E115, E501, PLR1714, RUF059, SIM102
+# ruff: noqa: DTZ005, E115, E501, PLR1714, PLW0717, RUF059, RUF105, SIM102
 #
 # disable mypy errors
 # - mypy error "'object' has no attribute 'xyz' [attr-defined]" when accessing attributes of
@@ -43,7 +43,6 @@ import win32com.client
 import struct
 
 import datetime
-import dateutil
 import dateutil.tz
 
 
@@ -383,7 +382,7 @@ def callwrapper_COMmethod(wrapped_object: object, method: str, wrap_retval: Call
     - applies the return value wrapping for method results
 
     Example 1: the Excel method Workbook.SaveAs can be called with keyword parameters
-    in original writing, in lower case or in snake case wirting:
+    in original writing, in lower case or in snake case writing:
     - xlWorkbook.SaveAs(SaveChanges=True)
     - xlWorkbook.SaveAs(savechanges=True)
     - xlWorkbook.SaveAs(save_changes=True)
@@ -667,7 +666,7 @@ def cnv_datetime_COMtime(dtval: datetime.datetime | datetime.date, assumeUTC: bo
     if not isinstance(dtval, datetime.datetime):
         dtval = datetime.datetime.combine(dtval, datetime.datetime.min.time())
     if assumeUTC:
-        dtval += dateutil.tz.tz.tzlocal().utcoffset(datetime.datetime.now())  # type: ignore[operator]
+        dtval += dateutil.tz.tz.tzlocal().utcoffset(datetime.datetime.now())
     return pywintypes.Time(dtval)
 
 

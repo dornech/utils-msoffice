@@ -20,6 +20,9 @@ Set of submodules contains:
 # ruff: noqa: E302, E303
 # naming conventions
 # ruff: noqa: N801, N802, N803, N806, N812, N813, N815, N816, N818, N999
+# others
+# ruff: noqa: RUF105
+
 
 # fmt: off
 
@@ -32,4 +35,4 @@ import utils_msoffice.utils_office as UtilsOffice
 import utils_msoffice.utils_excel as UtilsExcel
 import utils_msoffice.runner_VBA as RunnerVBA
 from utils_msoffice.prepare_cloakbrowser import executeVBAcallee as prepare_cloakbrowser
-from utils_msoffice.prepare_undetectedchrome  import executeVBAcallee as prepare_undetectedchrome
+from utils_msoffice.prepare_undetectedchrome import executeVBAcallee as prepare_undetectedchrome
