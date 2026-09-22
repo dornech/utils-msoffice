@@ -118,7 +118,7 @@ added sheet: True
 # - mypy error "'object' has no attribute 'xyz' [attr-defined]" when accessing attributes of
 #   dynamically bound wrapped COM object
 # - mypy error "Returning Any from function ..."
-# mypy: disable-error-code = "attr-defined, no-any-return"
+# mypy: disable-error-code = "attr-defined, call-arg, no-any-return, union-attr"
 
 # fmt: off
 
@@ -1479,6 +1479,12 @@ class xlRangeWrapper(xlGenericWrapper):  # type: ignore[no-redef]
         """
         setDate(self._xlWrapped, datevalue)
 
+    def setDatetime(self, datetimevalue: datetime.datetime) -> None:
+        """
+        setDatetime - wrapper object method calling function to set datetime overcoming timezone==None issue
+        """
+        setDatetime(self._xlWrapped, datetimevalue)
+
     def Dims(self) -> tuple:
         """
         Dims - return dimensions of range object
@@ -1557,7 +1563,51 @@ def sort_range(xlRange: object, *args: Any, **kwargs: Any) -> None:  # docsig: d
     sortRange(xlRange, args, **kwargs)
 
 
-def setDate(xlcell: object, datevalue: datetime.datetime) -> None:
+def setDatetime(xlcell: object, datetimevalue: datetime.datetime | datetime.date, ignore_timeattr: bool = False) -> None:
+    """
+    setDatetime - set datetime from datetime object overcoming timezone==None issue
+
+    Problem arises if a datetime object without timezone info (i. e. from
+    strptime) is assigned to an Excel cell. The result of strptime timezone
+    might be None but when assigned to Excel, timezone information is added
+    automatically and may lead to a wrong date in Excel depending on timezone
+    difference to UTC.
+
+    Args:
+        xlcell (object): target Excel cell
+        datetimevalue (datetime.datetime): datetime value without timezone information
+        ignore_timeattr (bool, optional): ignore time attributes if not complete incl. timezone. Defaults to False
+    """
+
+    if xlcell.Rows.Count != 1 or xlcell.Columns.Count != 1:
+        err_msg = "Error calling Excel date setter - only single cells allowed."
+        raise ErrorUtilsExcel(err_msg)
+
+    # datetime.date is recognized if time attributes are set but timezone is empty
+    if isinstance(datetimevalue, datetime.date) and ignore_timeattr:
+        datetimevalue = datetime.datetime.combine(datetimevalue, datetime.time.min)
+
+    if hasattr(datetimevalue, "microsecond"):
+        datetimevalue = datetimevalue.replace(microsecond=0) + datetime.timedelta(seconds=round(datetimevalue.microsecond / 10 ** 6))
+    xlcell.Value = datetimevalue
+    if xlcell.Value != datetimevalue:
+        datetimevalue_tz_replace = datetimevalue.replace(tzinfo=xlcell.Value.tzinfo)
+        xlcell.Value = datetimevalue_tz_replace
+    if xlcell.Value.replace(tzinfo=None) != datetimevalue:
+        err_msg = "Error setting date in Excel."
+        raise ErrorUtilsExcel(err_msg)
+
+def set_datetime(xlcell: object, datetimevalue: datetime.datetime | datetime.date) -> None:
+    """
+    set_datetime - set date from datetime object overcoming timezone==None issue
+
+    Args:
+        xlcell (object): target Excel cell
+        datetimevalue (datetime.datetime): datetime value without timezone information
+    """
+    setDatetime(xlcell, datetimevalue)
+
+def setDate(xlcell: object, datevalue: datetime.date) -> None:
     """
     setDate - set date from datetime object overcoming timezone==None issue
 
@@ -1569,32 +1619,21 @@ def setDate(xlcell: object, datevalue: datetime.datetime) -> None:
 
     Args:
         xlcell (object): target Excel cell
-        datevalue (datetime.datetime): datetime value without timezone information
+        datevalue (datetime.date): datetime value without timezone information
     """
+    setDatetime(
+        xlcell,
+        datetime.date(datevalue.year, datevalue.month, datevalue.day),
+        True
+    )
 
-    if xlcell.Rows.Count != 1 or xlcell.Columns.Count != 1:
-        err_msg = "Error calling Excel date setter - only single cells allowed."
-        raise ErrorUtilsExcel(err_msg)
-
-    if isinstance(datevalue, datetime.date):
-        datevalue = datetime.datetime.combine(datevalue, datetime.time.min)
-
-    datevalue = datevalue.replace(microsecond=0) + datetime.timedelta(seconds=round(datevalue.microsecond / 10 ** 6))
-    xlcell.Value = datevalue
-    if xlcell.Value != datevalue:
-        datevalue_tz_replace = datevalue.replace(tzinfo=xlcell.Value.tzinfo)
-        xlcell.Value = datevalue_tz_replace
-    if xlcell.Value.replace(tzinfo=None) != datevalue:
-        err_msg = "Error setting date in Excel."
-        raise ErrorUtilsExcel(err_msg)
-
-def set_date(xlcell: object, datevalue: datetime.datetime) -> None:
+def set_date(xlcell: object, datevalue: datetime.date) -> None:
     """
     set_date - set date from datetime object overcoming timezone==None issue
 
     Args:
         xlcell (object): target Excel cell
-        datevalue (datetime.datetime): datetime value without timezone information
+        datevalue (datetime.date): datetime value without timezone information
     """
     setDate(xlcell, datevalue)
 
