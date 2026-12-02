@@ -26,7 +26,7 @@ Module provides various utilities to support COM linking between a Python progra
 
 
 
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 from collections.abc import Callable
 
 import sys
@@ -638,59 +638,61 @@ def enhance_errormsg(exception: Exception, localsinfo: dict) -> str:
 # convert Python datetime to COM timestamp
 # issue: when calling COM time is automatically assumed as UTC -> adjustment for timezone other than UTC
 
-def cnv_datetime2COMtime(dtval: datetime.datetime | datetime.date, assumeUTC: bool = True) -> pywintypes.Time:
+def cnv_datetime2COMtime(dtval: datetime.datetime | datetime.date, assumeUTC: bool = True) -> pywintypes.TimeType:
     """
     cnv_datetime2COMtime - convert Python datetime to COM timestamp (COM time always assumed UTC time)
 
     Args:
-        dtval (Union[datetime.datetime or datetime.date]): Python datetime
+        dtval (datetime.datetime | datetime.date): Python datetime
         assumeUTC(bool, optional): flag for assuming UTC. Defaults to True.
 
     Returns:
-        pywintypes.Time: COM timestamp adjusted by UTC offset
+        pywintypes.TimeType: COM timestamp adjusted by UTC offset
     """
     return cnv_datetime_COMtime(dtval, assumeUTC)
 
-def cnv_datetime_COMtime(dtval: datetime.datetime | datetime.date, assumeUTC: bool = True) -> pywintypes.Time:
+def cnv_datetime_COMtime(dtval: datetime.datetime | datetime.date, assumeUTC: bool = True) -> pywintypes.TimeType:
     """
     cnv_datetime_COMtime - convert Python datetime to COM timestamp (COM time always assumed UTC time)
 
     Args:
-        dtval (Union[datetime.datetime or datetime.date]): Python datetime
+        dtval (datetime.datetime | datetime.date): Python datetime
         assumeUTC(bool, optional): flag for assuming UTC. Defaults to True.
 
     Returns:
-        pywintypes.Time: COM timestamp adjusted by UTC offset
+        pywintypes.TimeType: COM timestamp adjusted by UTC offset
     """
     # if isinstance(dtval, datetime.date):
     if not isinstance(dtval, datetime.datetime):
         dtval = datetime.datetime.combine(dtval, datetime.datetime.min.time())
     if assumeUTC:
-        dtval += dateutil.tz.tz.tzlocal().utcoffset(datetime.datetime.now())
-    return pywintypes.Time(dtval)
+        offset = dateutil.tz.tz.tzlocal().utcoffset(datetime.datetime.now())
+        if offset is not None:
+            dtval += offset
+    return pywintypes.Time(cast(pywintypes.TimeType, dtval))
 
 
 # convert COM timestamp to Python datetime
 # issue: when retrieving datetime values from COM it cannot be compared to Python datetime
 
-def cnv_COMtime2datetime(dtval: pywintypes.Time) -> datetime.datetime:
+def cnv_COMtime2datetime(dtval: pywintypes.TimeType) -> datetime.datetime:
     """
     cnv_COMtime2datetime - COM timestamp to Python datetime to make them comparable
 
     Args:
-        dtval (pywintypes.Time): COM timestamp
+        dtval (pywintypes.TimeType): COM timestamp
 
     Returns:
         datetime.datetime: Python datetime
     """
     return cnv_COMtime_datetime(dtval)
 
-def cnv_COMtime_datetime(dtval: pywintypes.Time) -> datetime.datetime:
+def cnv_COMtime_datetime(dtval: pywintypes.TimeType) -> datetime.datetime:
     """
     cnv_COMtime_datetime - COM timestamp to Python datetime
 
     Args:
-        dtval (pywintypes.Time): COM timestamp
+        dtval (pywintypes.TimeType): COM timestamp
 
     Returns:
         datetime.datetime: Python datetime
