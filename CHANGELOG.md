@@ -2,7 +2,79 @@
 
 
 
+## [v1.2.0](https://github.com/dornech/utils-msoffice/releases/tag/v1.2.0)  (2026-12-21) 
+
+### Features
+
+- Template improvements and fixes - allow browser tests in GitHub Action by adding optional Chrome installer action
+(['711a9bf'](https://github.com/dornech/utils-msoffice/commit/711a9bf152e8a271ed22eb0e0b785391494a508a))
+- Template improvements - reorganize/group tests, dependency check in pre-commit
+(['7caac63'](https://github.com/dornech/utils-msoffice/commit/7caac633c75e85f3e1d8cb5b4b82e93e01c139c8))
+- Support forks of undetected-chromedriver, adjustments for new ruff and some clean-ups.
+(['9f2e375'](https://github.com/dornech/utils-msoffice/commit/9f2e37500cde9cf2adff09357b8edd3e5c8dce4a))
+- Set major version in prepare_undetectedchrome.py
+(['47752ae'](https://github.com/dornech/utils-msoffice/commit/47752aeff39dcdf6334097d320fb678310010e59))
+
+### Bug fixes
+
+- Adjustment new ruff-version (RUF105)
+(['0b4f71d'](https://github.com/dornech/utils-msoffice/commit/0b4f71dcb479355a400a51ef3947906b46e3300f))
+- Adjust release-drafter.yml and draft.yml for v8 of GitHub release-drafter
+(['ffd03c2'](https://github.com/dornech/utils-msoffice/commit/ffd03c257d3bbd233ceb8d3707a267cfdef257bf))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0 - fix test_version.py
+(['aebb94c'](https://github.com/dornech/utils-msoffice/commit/aebb94cedd1db3913dc4f373bc169315453ba541))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0 - fix version.py
+(['1cf14c5'](https://github.com/dornech/utils-msoffice/commit/1cf14c505c0432faf6f7d38d21e347e0080226ac))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0 and outstanding type annotation pywintype.TimeType
+(['4229d29'](https://github.com/dornech/utils-msoffice/commit/4229d293fec2231cfd776e8021aa61377fdaed08))
+- Add "fetch-depth: 0" to checkout macro in GitHub Actions
+(['fee4d7b'](https://github.com/dornech/utils-msoffice/commit/fee4d7ba8b6611d8c486695392c291bfa01bd4c9))
+- Additional EXCEL wrapper function setDatetime, separate from setDate
+(['67c757d'](https://github.com/dornech/utils-msoffice/commit/67c757d55699a34e8e431f944355df066a51aba8))
+- Minor fixes - ruff-change, doctest for columns.count issue
+(['9377b55'](https://github.com/dornech/utils-msoffice/commit/9377b5598586c5b306af5f6061e5733fdaafc9f0))
+- No testcases marked local considered in GitHub Action for build-test
+(['04963ea'](https://github.com/dornech/utils-msoffice/commit/04963eaf89889ea3ebe74fc73e9e341e326907f0))
+- Optimize GitHub actions resource usage, avoid especially very expensive macOS-actions
+(['ef50351'](https://github.com/dornech/utils-msoffice/commit/ef503519b4f63c4a600359f8251259c26ec43ee7))
+- Adjust minimum Python version to 3.11 and other fixes
+(['b18c491'](https://github.com/dornech/utils-msoffice/commit/b18c491fb8c4a3b0f5f54e54c65dc85525f687fd))
+- Update version.py
+(['a96d450'](https://github.com/dornech/utils-msoffice/commit/a96d450c8767ae8fd23ac2eb079e1cf8d43cb26c))
+- Correct commitizen config
+(['638c04e'](https://github.com/dornech/utils-msoffice/commit/638c04eebf5a9643c0eed8b0b707a887c04fce8b))
+
+### Testing
+
+
+### Build system
+
+- **deps**: Bump release-drafter/release-drafter from 7 to 8
+ (['79812ec'](https://github.com/dornech/utils-msoffice/commit/79812ecc92d3b103e2fa025ed51d305b6b1f6556))
+- **deps**: Bump crazy-max/ghaction-github-labeler from 6.0.0 to 7.0.0
+ (['3591b8a'](https://github.com/dornech/utils-msoffice/commit/3591b8a849a5a5f8e35b01407936e940f8cef674))
+- **deps**: Fix dependabot.yml to avoid errors during execution
+ (['b8a189c'](https://github.com/dornech/utils-msoffice/commit/b8a189c5893fcfa0fee8bae0e6f3e83467ff50e7))
+- **deps**: Bump sigstore/gh-action-sigstore-python from 3.4.0 to 3.5.0
+ (['5bb039a'](https://github.com/dornech/utils-msoffice/commit/5bb039ae1590b8b4e9dd73922fbb2abfd06eb80b))
+- **deps**: Bump actions/setup-python from 6 to 7
+ (['2e0d674'](https://github.com/dornech/utils-msoffice/commit/2e0d67492eccc0b3947e7b6eeea5d474c46243f6))
+- **deps**: Bump actions/checkout from 6 to 7
+ (['707857b'](https://github.com/dornech/utils-msoffice/commit/707857be9c8f86394fc696762fefeffd5f5c1af6))
+
+### Chores
+
+- Disable new docsig rules SIG305, SIG306 in pyproject.toml
+(['88907b6'](https://github.com/dornech/utils-msoffice/commit/88907b6804541b3860f9e8e7b898cd1f34e6015e))
+
 ## [v1.1.0](https://github.com/dornech/utils-msoffice/releases/tag/v1.1.0)  (2026-06-18) 
+
+### Features
+
+- Switch from mkdocs and mkdocs-theme material to properdocs with theme materialx
+(['37b90b6'](https://github.com/dornech/utils-msoffice/commit/37b90b64a96237d158ab43afd0d2a7f056af8e20))
+- Preparation of cloakbrowser and undetected-chromedriver for use with Selenium-wrapper from other languages like VBA
+(['722897e'](https://github.com/dornech/utils-msoffice/commit/722897ef4f42243c127cc9aef9f0bf0ff6079239))
 
 ### Bug fixes
 
@@ -62,12 +134,6 @@
 - Additional GitHub action - test documentation build
 (['c19875f'](https://github.com/dornech/utils-msoffice/commit/c19875f15f96690a107bfab37c8fc1e0adaa43c5))
 
-### Features
-
-- Switch from mkdocs and mkdocs-theme material to properdocs with theme materialx
-(['37b90b6'](https://github.com/dornech/utils-msoffice/commit/37b90b64a96237d158ab43afd0d2a7f056af8e20))
-- Preparation of cloakbrowser and undetected-chromedriver for use with Selenium-wrapper from other languages like VBA
-(['722897e'](https://github.com/dornech/utils-msoffice/commit/722897ef4f42243c127cc9aef9f0bf0ff6079239))
 
 ## [v1.0.1](https://github.com/dornech/utils-msoffice/releases/tag/v1.0.1)  (2025-10-28) 
 
@@ -78,6 +144,11 @@
 
 
 ## [v1.0.0](https://github.com/dornech/utils-msoffice/releases/tag/v1.0.0)  (2025-10-28) 
+
+### Features
+
+- Include new version of hatch-vcs-footgun
+(['c8f4f31'](https://github.com/dornech/utils-msoffice/commit/c8f4f31c66bb6b81968e6a4e8058e7e5348b745f))
 
 ### Bug fixes
 
@@ -108,11 +179,6 @@
  (['a368015'](https://github.com/dornech/utils-msoffice/commit/a368015f7d38c2ec75735cc1772ebe60456bb07c))
 - Initial commit
 (['7553baf'](https://github.com/dornech/utils-msoffice/commit/7553baf84ff9c46b588ef939f09cc67cee3f4d34))
-
-### Features
-
-- Include new version of hatch-vcs-footgun
-(['c8f4f31'](https://github.com/dornech/utils-msoffice/commit/c8f4f31c66bb6b81968e6a4e8058e7e5348b745f))
 
 ### Initial commit
 
