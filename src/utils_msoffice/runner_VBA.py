@@ -20,7 +20,7 @@ callee class.
 # boolean-type arguments
 # ruff: noqa: FBT001, FBT002
 # others
-# ruff: noqa: E501, PLR0917, PLR1714, RUF013, S101, SIM102
+# ruff: noqa: E501, PLR0917, PLR1714, RUF105, RUF013, S101, SIM102
 #
 # disable mypy errors
 # - mypy error "'object' has no attribute 'xyz' [attr-defined]" when accessing attributes of

@@ -13,7 +13,7 @@ return location and call parameters via INI-file
 # naming conventions
 # ruff: noqa: N802, N812
 # others
-# ruff: noqa: PLW1514
+# ruff: noqa: PLW1514, RUF105
 
 # fmt: off
 
